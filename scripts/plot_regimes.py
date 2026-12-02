@@ -2,10 +2,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 regimes = [
-    ("data/henon_1.4_0.3.bin", 1.4, 0.3, "Chaos classique (Attracteur fractal)"),
-    ("data/henon_1.3_0.3.bin", 1.3, 0.3, "Chaos en 7 ilots (Transition)"),
-    ("data/henon_1.0_0.3.bin", 1.0, 0.3, "Orbite periodique (Periode 4)"),
-    ("data/henon_0.2_0.3.bin", 0.2, 0.3, "Point fixe (Absence de chaos)")
+    ("data/henon_1.4_0.3.bin", 1.4, 0.3, "Attracteur chaotique (lambda = +0.42)"),
+    ("data/henon_1.3_0.3.bin", 1.3, 0.3, "Fenetre periodique - Periode 7 (lambda = -0.24)"),
+    ("data/henon_1.0_0.3.bin", 1.0, 0.3, "Orbite periodique - Periode 4 (lambda = -0.16)"),
+    ("data/henon_0.2_0.3.bin", 0.2, 0.3, "Point fixe stable (lambda = -0.21)")
 ]
 
 fig, axes = plt.subplots(2, 2, figsize=(14, 10))
@@ -17,7 +17,6 @@ for ax, (filepath, a, b, title) in zip(axes.flatten(), regimes):
         data = np.fromfile(filepath, dtype=np.float64)
         x = data[0::2]
         y = data[1::2]
-        # marker='.' ou 'o' indispensable pour voir les orbites a 1 ou 4 points !
         ax.plot(x, y, linestyle='none', marker='.', color='cyan', markersize=2, alpha=0.6)
         ax.set_title(f"a = {a}, b = {b}\n{title}", color='white', fontsize=13, fontweight='bold')
         ax.axis('off')

@@ -1,6 +1,6 @@
 #include "henon_solver.h"
 
-void run_henon_simulation(int num_iterations, double x0, double y0, const char *filepath) {
+void run_henon_simulation(int num_iterations, double a, double b, double x0, double y0, const char *filepath) {
     FILE *f = fopen(filepath, "wb");
     if (!f) {
         perror("Erreur d'ouverture du fichier de sortie");
@@ -10,15 +10,30 @@ void run_henon_simulation(int num_iterations, double x0, double y0, const char *
     double x = x0;
     double y = y0;
 
-    double init_pt[2] = {x, y};
-    fwrite(init_pt, sizeof(double), 2, f);
+    // 1. ÉTAPE DE CHAUFFE (Burn-in) : 1000 itérations sans écrire
+    for (int i = 0; i < 1000; i++) {
+        double x_next = 1.0 - a * x * x + y;
+        double y_next = b * x;
+        x = x_next;
+        y = y_next;
 
+        if (x > 10.0 || x < -10.0 || y > 10.0 || y < -10.0) {
+            fclose(f);
+            return; 
+        }
+    }
+
+    // 2. BOUCLE D'ACQUISITION
     for (int i = 0; i < num_iterations; i++) {
-        double x_next = 1.0 - A_DEFAULT * x * x + y;
-        double y_next = B_DEFAULT * x;
+        double x_next = 1.0 - a * x * x + y;
+        double y_next = b * x;
         
         x = x_next;
         y = y_next;
+
+        if (x > 10.0 || x < -10.0 || y > 10.0 || y < -10.0) {
+            break; 
+        }
 
         double pt[2] = {x, y};
         fwrite(pt, sizeof(double), 2, f);
@@ -42,7 +57,6 @@ void run_henon_divergence(int num_iterations, double x0, double y0, double epsil
     double dy = y1 - y2;
     double delta = sqrt(dx * dx + dy * dy);
 
-    // Écriture de l'état initial (n = 0) : 5 doubles = 40 octets d'un bloc
     double init_record[5] = {x1, y1, x2, y2, delta};
     fwrite(init_record, sizeof(double), 5, f);
 
@@ -61,7 +75,6 @@ void run_henon_divergence(int num_iterations, double x0, double y0, double epsil
         dy = y1 - y2;
         delta = sqrt(dx * dx + dy * dy);
 
-        // Écriture de l'étape courante : 5 doubles = 40 octets d'un bloc
         double record[5] = {x1, y1, x2, y2, delta};
         fwrite(record, sizeof(double), 5, f);
     }
