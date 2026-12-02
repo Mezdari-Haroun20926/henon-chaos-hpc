@@ -6,7 +6,12 @@
 
 L'application de Hénon, introduite par Michel Hénon en 1976 comme modèle discret simplifié issu de ses travaux en dynamique galactique (Hénon-Heiles, 1964), est définie par :
 
-$$\begin{cases} x_{n+1} = 1 - a x_n^2 + y_n \\ y_{n+1} = b x_n \end{cases}$$
+$$
+\begin{cases}
+x_{n+1} = 1 - a x_n^2 + y_n \\
+y_{n+1} = b x_n
+\end{cases}
+$$
 
 Le déterminant de la matrice jacobienne vaut $-b$. Pour $|b| < 1$ (ici $b = 0.3$), le système est dissipatif : les aires de l'espace des phases se contractent d'un facteur $0.3$ à chaque itération.
 
@@ -14,7 +19,7 @@ Le déterminant de la matrice jacobienne vaut $-b$. Pour $|b| < 1$ (ici $b = 0.3
 
 ## 2. Choix technique (C pour le calcul, Python pour l'analyse)
 
-Les scripts d'analyse et de tracé sont écrits en Python (`numpy`, `matplotlib`). La génération des trajectoires longues (jusqu'à $10^7$ itérations) est déportée dans un petit solveur C (`src/henon_solver.c`) pour réduire le temps de calcul d'un facteur ~18 par rapport à une boucle Python native et éviter l'écriture de fichiers texte volumineux.
+Les scripts d'analyse et de tracé sont écrits en Python (`numpy`, `matplotlib`). La génération des trajectoires longues (jusqu'à 10 millions d'itérations) est déportée dans un solveur C (`src/henon_solver.c`) pour réduire le temps de calcul d'un facteur ~18 par rapport à une boucle Python native et éviter l'écriture de fichiers texte volumineux.
 
 Points d'implémentation dans `src/henon_solver.c` :
 * **Suppression du transitoire (*burn-in*) :** les 1 000 premières itérations sont exécutées avant le début de l'enregistrement afin de laisser la trajectoire rejoindre son régime asymptotique.
@@ -23,22 +28,22 @@ Points d'implémentation dans `src/henon_solver.c` :
 
 ## 3. Résultats numériques
 
-### Régimes selon le paramètre $a$ ($b = 0.3$)
+### Régimes selon le paramètre a (b = 0.3)
 
 Pour chaque valeur de $a$, le plus grand exposant de Lyapunov $\lambda$ a été calculé numériquement sur $10^5$ itérations après 10 000 itérations de transitoire :
 
-| Paramètres | Régime observé | Points distincts | Exposant de Lyapunov $\lambda$ |
+| Paramètres | Régime observé | Points distincts | Exposant de Lyapunov |
 | :--- | :--- | :---: | :---: |
-| $a = 0.2,\ b = 0.3$ | Point fixe stable | 1 | $-0.214$ |
-| $a = 1.0,\ b = 0.3$ | Orbite périodique (période 4) | 4 | $-0.161$ |
-| $a = 1.3,\ b = 0.3$ | Fenêtre périodique (période 7) | 7 | $-0.238$ |
-| $a = 1.4,\ b = 0.3$ | Attracteur étrange chaotique | $\infty$ | $+0.420$ |
+| $a = 0.2$, $b = 0.3$ | Point fixe stable | 1 | $-0.214$ |
+| $a = 1.0$, $b = 0.3$ | Orbite périodique (période 4) | 4 | $-0.161$ |
+| $a = 1.3$, $b = 0.3$ | Fenêtre périodique (période 7) | 7 | $-0.238$ |
+| $a = 1.4$, $b = 0.3$ | Attracteur étrange chaotique | $\infty$ | $+0.420$ |
 
 ![Comparaison des 4 régimes](assets/henon_regimes.png)
 
 Le cas $a = 1.3$ est notable : bien que le système soit déjà entré dans le chaos pour des valeurs de $a$ légèrement inférieures, une **fenêtre périodique stable de période 7** ($\lambda < 0$) réapparaît avant le retour au chaos à $a = 1.4$, de manière analogue aux fenêtres périodiques de la suite logistique.
 
-### Sensibilité aux conditions initiales ($a = 1.4,\ b = 0.3$)
+### Sensibilité aux conditions initiales (a = 1.4, b = 0.3)
 
 Deux trajectoires partent de $(0.1, 0.1)$ et $(0.1 + 10^{-12}, 0.1)$.
 
@@ -49,11 +54,11 @@ Deux trajectoires partent de $(0.1, 0.1)$ et $(0.1 + 10^{-12}, 0.1)$.
 
 ![Superposition des trajectoires](assets/henon_superposition.png)
 
-## 4. Benchmark C vs Python ($N = 10\,000\,000$ itérations)
+## 4. Benchmark C vs Python (N = 10 000 000 itérations)
 
 Mesures réalisées sur un processeur AMD Ryzen 9 5900X (Ubuntu sous WSL2, exécution monocœur, compilation `gcc -Wall -Wextra -O3 -march=native`) :
 
-| Implémentation | Temps mesuré | Rapport | État final $(x_N, y_N)$ |
+| Implémentation | Temps mesuré | Rapport | État final |
 | :--- | :---: | :---: | :---: |
 | C — Calcul seul | `0.0218 s` | ×17.9 | `(0.9194, -0.1610)` |
 | C — Calcul + écriture binaire (160 Mo) | `0.2641 s` | ×1.5 | `(0.9194, -0.1610)` |
@@ -78,3 +83,4 @@ python3 scripts/plot_henon.py
 python3 scripts/plot_divergence.py
 python3 scripts/plot_superposition.py
 python3 scripts/plot_regimes.py
+```
