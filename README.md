@@ -1,6 +1,6 @@
 # Simulation numérique de l'attracteur de Hénon (C / Python)
 
-Étude numérique du système dynamique de Hénon : visualisation de l'attracteur, sensibilité aux conditions initiales (exposant de Lyapunov) et comparaison de quatre régimes dynamiques.
+Étude numérique du système dynamique de Hénon : visualisation de l'attracteur, sensibilité aux conditions initiales (exposant de Lyapunov), comparaison de quatre régimes dynamiques et animations discrètes.
 
 ## 1. Modèle mathématique
 
@@ -19,7 +19,7 @@ Le déterminant de la matrice jacobienne vaut $-b$. Pour $|b| < 1$ (ici $b = 0.3
 
 ## 2. Choix technique (C pour le calcul, Python pour l'analyse)
 
-Les scripts d'analyse et de tracé sont écrits en Python (`numpy`, `matplotlib`). La génération des trajectoires longues (jusqu'à 10 millions d'itérations) est déportée dans un solveur C (`src/henon_solver.c`) pour réduire le temps de calcul d'un facteur ~18 par rapport à une boucle Python native et éviter l'écriture de fichiers texte volumineux.
+Les scripts d'analyse, de tracé et d'animation sont écrits en Python (`numpy`, `matplotlib`). La génération des trajectoires longues (jusqu'à 10 millions d'itérations) est déportée dans un solveur C (`src/henon_solver.c`) pour réduire le temps de calcul d'un facteur ~18 par rapport à une boucle Python native et éviter l'écriture de fichiers texte volumineux.
 
 Points d'implémentation dans `src/henon_solver.c` :
 * **Suppression du transitoire (*burn-in*) :** les 1 000 premières itérations sont exécutées avant le début de l'enregistrement afin de laisser la trajectoire rejoindre son régime asymptotique.
@@ -54,6 +54,22 @@ Deux trajectoires partent de $(0.1, 0.1)$ et $(0.1 + 10^{-12}, 0.1)$.
 
 ![Superposition des trajectoires](assets/henon_superposition.png)
 
+### Animations discrètes : chaos vs fenêtre périodique
+
+Le script `scripts/animate_divergence.py` anime les sauts discrets de deux trajectoires (avec une traînée éphémère) en parallèle de la courbe $\Delta_n$ :
+
+* **Régime chaotique ($a = 1.4$, $\varepsilon = 10^{-12}$) :** les deux points semblent confondus pendant les premières dizaines d'itérations avant de se séparer brutalement sur l'attracteur.
+
+![Animation chaos a=1.4](assets/henon_anim_a1.4.gif)
+
+* **Fenêtre périodique, perturbation locale ($a = 1.3$, *burn-in* de 2 000 itérations, $\varepsilon = 10^{-3}$) :** la perturbation est contractée exponentiellement jusqu'à la fusion complète en phase ($\Delta_{150} = 0$).
+
+![Animation période 7 point proche](assets/henon_anim_a1.3_proche.gif)
+
+* **Fenêtre périodique, départ éloigné ($a = 1.3$, second point en $(-0.5, 0.2)$) :** le second point est aspiré sur les 7 mêmes sommets du cycle (distance au cycle nulle à $n = 200$), mais avec un déphasage permanent par rapport au premier ($\Delta_{200} \approx 1.22$).
+
+![Animation période 7 point éloigné](assets/henon_anim_a1.3_loin.gif)
+
 ## 4. Benchmark C vs Python (N = 10 000 000 itérations)
 
 Mesures réalisées sur un processeur AMD Ryzen 9 5900X (Ubuntu sous WSL2, exécution monocœur, compilation `gcc -Wall -Wextra -O3 -march=native`) :
@@ -78,9 +94,14 @@ make clean && make
 # Benchmark Python comparatif
 python3 scripts/benchmark_python.py
 
-# Génération des figures dans assets/
+# Génération des figures statiques dans assets/
 python3 scripts/plot_henon.py
 python3 scripts/plot_divergence.py
 python3 scripts/plot_superposition.py
 python3 scripts/plot_regimes.py
+
+# Génération des animations discrètes dans assets/
+python3 scripts/animate_divergence.py --a 1.4 --eps 1e-12 --steps 100 --trail 5 --fps 4 --out assets/henon_anim_a1.4.gif
+python3 scripts/animate_divergence.py --a 1.3 --burn 2000 --eps 1e-3 --steps 150 --trail 7 --fps 5 --out assets/henon_anim_a1.3_proche.gif
+python3 scripts/animate_divergence.py --a 1.3 --burn 2000 --x2 -0.5 --y2 0.2 --steps 200 --trail 7 --fps 5 --out assets/henon_anim_a1.3_loin.gif
 ```
