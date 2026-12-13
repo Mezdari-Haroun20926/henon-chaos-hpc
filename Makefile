@@ -9,7 +9,7 @@ TARGET = bin/henon_sim
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
-	@mkdir -p bin
+	@mkdir -p bin data
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 bin/%.o: src/%.c

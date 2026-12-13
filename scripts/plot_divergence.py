@@ -45,7 +45,7 @@ def plot_divergence(bin_filepath, img_outpath):
 
 if __name__ == "__main__":
     in_file = "data/henon_divergence.bin"
-    out_file = "data/henon_divergence.png"
+    out_file = "assets/henon_divergence.png"
     if len(sys.argv) > 1:
         in_file = sys.argv[1]
     plot_divergence(in_file, out_file)

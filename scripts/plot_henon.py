@@ -35,7 +35,7 @@ def plot_attractor(bin_filepath, img_outpath):
 
 if __name__ == "__main__":
     in_file = "data/henon_points.bin"
-    out_file = "data/henon_attractor.png"
+    out_file = "assets/henon_attractor.png"
     
     if len(sys.argv) > 1:
         in_file = sys.argv[1]
