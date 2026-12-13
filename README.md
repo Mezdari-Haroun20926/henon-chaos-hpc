@@ -2,6 +2,10 @@
 
 Étude numérique du système dynamique de Hénon : visualisation de l'attracteur, sensibilité aux conditions initiales (exposant de Lyapunov), comparaison de quatre régimes dynamiques et animations discrètes.
 
+## Utilisation assumée de l'intelligence artificielle
+
+Dans un souci de transparence, j'ai eu largement recours à un assistant d'intelligence artificielle pour la rédaction du code de ce projet. J'ai défini les objectifs, l'orientation de la modélisation et les idées de visualisation — notamment le principe d'animations paramétrables suivant deux trajectoires discrètes — et utilisé l'IA comme outil d'exécution pour implémenter les tâches demandées. L'ensemble du code et des résultats présentés a été intégralement relu, vérifié et compris : je suis en mesure de tout expliquer sans l'aide de l'IA.
+
 ## 1. Modèle mathématique
 
 L'application de Hénon, introduite par Michel Hénon en 1976 comme modèle discret simplifié issu de ses travaux en dynamique galactique (Hénon-Heiles, 1964), est définie par :
